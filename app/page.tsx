@@ -1,4 +1,5 @@
-export const dynamic = 'force-dynamic'
+// ISR: bots get the cached page; the client hook still fetches ?count=1 on mount, so new news show up anyway
+export const revalidate = 3600
 
 import { fetchSteamNews } from "./modules/home/services/home.services";
 import { Home } from "./modules/home/components/Home";

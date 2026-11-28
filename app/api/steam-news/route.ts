@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const data = await res.json();
 
     return NextResponse.json(data, {
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
     });
   } catch {
     return NextResponse.json({ error: "Failed to fetch Steam news" }, { status: 500 });
