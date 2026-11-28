@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MANUAL_NEWS_GID } from "@/app/modules/home/config";
+import { SteamAppNewsResponse } from "@/app/modules/home/interfaces/steamData.interface";
 
 export async function GET(req: NextRequest) {
   try {
@@ -18,7 +20,16 @@ export async function GET(req: NextRequest) {
     if (!res.ok) {
       return NextResponse.json({ error: `Upstream error ${res.status}` }, { status: 502 });
     }
-    const data = await res.json();
+    const data: SteamAppNewsResponse = await res.json();
+
+    // The UI only uses news since the reference item (Beta 42 MP); older ones were ~93 % of the payload.
+    // Cut by date rather than a fixed `count`, so the reference never falls off the list.
+    const items = data?.appnews?.newsitems;
+    const ref = items?.find((n) => String(n.gid) === MANUAL_NEWS_GID.trim());
+    if (items && ref) {
+      data.appnews.newsitems = items.filter((n) => n.date >= ref.date);
+      data.appnews.count = data.appnews.newsitems.length;
+    }
 
     return NextResponse.json(data, {
       headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
